@@ -1,0 +1,104 @@
+openapi: 3.0.3
+info:
+  title: Ingredient API
+  description: API for managing ingredients and stock
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+
+paths:
+
+  /ingredients/{id}:
+    get:
+      summary: Get ingredient by ID
+      description: Returns an ingredient by its ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Ingredient ID
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Ingredient found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  name:
+                    type: string
+                  unitPrice:
+                    type: number
+                    format: double
+              example:
+                id: 1
+                name: Tomato
+                unitPrice: 2000
+        '404':
+          description: Ingredient not found
+          content:
+            application/json:
+              example:
+                message: "Ingredient.id=1 is not found."
+
+  /ingredients/{id}/stock:
+    get:
+      summary: Get ingredient stock at a given time
+      description: Returns stock value of an ingredient at a specific time and unit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+
+        - name: at
+          in: query
+          required: true
+          description: Date and time for stock calculation
+          schema:
+            type: string
+            format: date-time
+
+        - name: unit
+          in: query
+          required: true
+          description: Unit of measure
+          schema:
+            type: string
+            enum: [PCS, KG, L]
+
+      responses:
+        '200':
+          description: Stock retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  unit:
+                    type: string
+                  value:
+                    type: number
+              example:
+                unit: KG
+                value: 12.5
+
+        '400':
+          description: Missing parameters
+          content:
+            application/json:
+              example:
+                message: "Either mandatory query parameter 'at' or 'unit' is not provided."
+
+        '404':
+          description: Ingredient not found
+          content:
+            application/json:
+              example:
+                message: "Ingredient.id=1 is not found."
